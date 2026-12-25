@@ -70,21 +70,6 @@ h1:focus-visible{outline:0;box-shadow:none}
 #biglietto p:last-child{margin:0}
 .firma{display:block;margin-top:.35em;font:38px/1.2 Mano,cursive;color:var(--vino)}
 
-#cartolina{position:relative;z-index:1;display:block;width:min(calc(100% - 14px),440px);margin:-34px auto 0;padding:0;border:0;background:none;
-  color:inherit;font:inherit;perspective:1300px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
-  transform:rotate(1.6deg);transition:transform .9s cubic-bezier(.3,.7,.3,1);animation:appare .8s both .8s}
-#cartolina.girata{transform:translateY(54px) rotate(-.6deg);cursor:default}
-.giro{display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
-.girata .giro{transform:rotateY(180deg)}
-.faccia{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:270px;padding:58px 24px 34px;
-  text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:rotateY(0)}
-.dorso{font-size:23px;line-height:1.35;text-wrap:balance}
-.dorso span+span{margin-top:.35em}
-.fronte{transform:rotateY(180deg);padding-top:32px;box-shadow:inset -1px 1px 0 rgba(255,255,255,.55),2px 3px 4px rgba(40,15,3,.28),10px 16px 30px rgba(40,15,3,.42)}
-.mia{white-space:nowrap;font:clamp(23px,7vw,27px)/1.3 Mano,cursive;color:var(--vino);margin-bottom:18px}
-.domanda{font-size:clamp(25px,7.4vw,31px);line-height:1.25;font-weight:500;text-wrap:balance}
-#cenno{margin:22px 0 0;text-align:center;color:#fff3df;font-size:18px;text-shadow:0 1px 3px rgba(30,10,0,.75);transition:opacity .4s}
-#cenno.via{opacity:0}
 #rifai{display:block;margin:64px auto 0;padding:12px 18px;min-height:44px;border:0;border-radius:8px;background:none;color:#f3dfc4;
   font:400 16px/1.2 Lettera,Georgia,serif;text-decoration:underline;text-decoration-color:rgba(243,223,196,.45);text-underline-offset:4px;
   text-shadow:0 1px 3px rgba(30,10,0,.7);cursor:pointer}
@@ -93,7 +78,6 @@ h1:focus-visible{outline:0;box-shadow:none}
 @keyframes sale{from{opacity:0;transform:translateY(45svh) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){
   #biglietto{animation:appare .5s both}
-  .giro,#cartolina{transition:none}
 }
 </style>
 </head>
@@ -112,13 +96,6 @@ h1:focus-visible{outline:0;box-shadow:none}
       <p>Mi piace immaginarvi a pescare una carta dopo cena e a scoprire che, anche su una cosa piccolissima, avete ancora qualcosa da raccontarvi.</p>
       <p>Buon Natale, ti voglio bene<span class="firma">Andrea</span></p>
     </article>
-    <button id="cartolina" type="button">
-      <span class="giro">
-        <span class="faccia dorso carta"><span>Il mazzo è in ritardo.</span> <span>La mia domanda invece è già qui.</span></span>
-        <span class="faccia fronte carta" aria-hidden="true"><span class="mia">La mia domanda</span> <span class="domanda">Se poteste rivivere insieme dieci minuti di quest’anno, quali scegliereste?</span></span>
-      </span>
-    </button>
-    <p id="cenno" aria-hidden="true">Gira la cartolina</p>
     <button id="rifai" type="button">Rifai il pacchetto</button>
   </div>
   <p id="voce" class="sr" aria-live="polite"></p>
@@ -126,8 +103,7 @@ h1:focus-visible{outline:0;box-shadow:none}
 
 <script type="module">
 const $ = id => document.getElementById(id), radice = document.documentElement;
-const tela = $('tela'), pacco = $('pacco'), invito = $('invito'), dentro = $('dentro'), cartolina = $('cartolina'), voce = $('voce');
-const [dorso, fronte] = cartolina.querySelectorAll('.faccia');
+const tela = $('tela'), pacco = $('pacco'), invito = $('invito'), dentro = $('dentro'), voce = $('voce');
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 const CHIUSO = { ribbon: 0, lift: 0, open: 0 };
 
@@ -189,24 +165,13 @@ async function apri() {
 }
 pacco.onclick = () => { if (stato === 'chiuso') sciogli(); else if (stato === 'pronto') apri(); };
 
-cartolina.onclick = () => {
-  if (stato !== 'aperto') return;
-  stato = 'domanda'; cartolina.classList.add('girata'); cartolina.setAttribute('aria-disabled', 'true');
-  dorso.setAttribute('aria-hidden', 'true'); fronte.removeAttribute('aria-hidden'); $('cenno').classList.add('via');
-  voce.textContent = 'La mia domanda. ' + fronte.querySelector('.domanda').textContent;
-  // la posizione finale tiene conto dei 54px di cui la cartolina scivola fuori dal biglietto
-  const y = cartolina.offsetTop + 54 + cartolina.offsetHeight / 2 - innerHeight / 2;
-  scrollTo({ top: y, behavior: calmo.matches ? 'auto' : 'smooth' });
-};
-
 $('rifai').onclick = async () => {
   const mio = ++giro; stato = 'riavvio';
   dentro.style.opacity = 0; vista.classList.add('velo'); await attendi(350);
   if (mio !== giro) return;
   scrollTo({ top: 0, behavior: 'instant' });
   dentro.hidden = true; dentro.style.opacity = ''; radice.classList.add('chiuso');
-  cartolina.classList.remove('girata'); cartolina.removeAttribute('aria-disabled'); $('cenno').classList.remove('via');
-  dorso.removeAttribute('aria-hidden'); fronte.setAttribute('aria-hidden', 'true'); voce.textContent = '';
+  voce.textContent = '';
   posa = { ...CHIUSO }; misura(); vista.classList.remove('velo');
   pacco.hidden = false; invita('Sciogli il fiocco', 'chiuso'); pacco.focus({ preventScroll: true });
 };
