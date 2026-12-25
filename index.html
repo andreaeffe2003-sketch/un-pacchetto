@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="it" class="chiuso">
+<head>
+<meta charset="utf-8">
+<title>Un pacchetto per te 🎁</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="C’è qualcosa da scartare.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6b4022">
+<!-- Anteprima su WhatsApp: se il sito cambia indirizzo, aggiorna questi due URL -->
+<meta property="og:url" content="https://andreaeffe2003-sketch.github.io/un-pacchetto/">
+<meta property="og:image" content="https://andreaeffe2003-sketch.github.io/un-pacchetto/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Un pacchetto color avorio con un fiocco bordeaux, ancora chiuso">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Un pacchetto per te 🎁">
+<meta property="og:description" content="C’è qualcosa da scartare.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='3' width='24' height='26' rx='2' fill='%23efe3cc'/%3E%3Cpath d='M4 14h24v5H4z' fill='%2374101f'/%3E%3Cpath d='M16 16C8 8 6 14 7 17s6 2 9-1c3 3 8 4 9 1s-1-9-9-1z' fill='%239a1c30'/%3E%3C/svg%3E">
+<link rel="preload" href="risorse/mano.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="risorse/lettera.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="risorse/foto.jpg" as="image" crossorigin>
+<link rel="modulepreload" href="risorse/three.module.min.js">
+<link rel="modulepreload" href="risorse/three.core.min.js">
+<style>
+@font-face{font-family:Mano;src:url(risorse/mano.woff2) format('woff2');font-display:block}
+@font-face{font-family:Lettera;src:url(risorse/lettera.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--ink:#3b2320;--vino:#74101f;--S:100px;--cy:45svh}
+*{box-sizing:border-box}
+html{background:#6b4022;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:400 19px/1.5 Lettera,Georgia,serif;overflow-x:clip;
+  background:
+    radial-gradient(120vmax 90vmax at 0 0,rgba(255,205,135,.42),rgba(255,190,110,0) 70%) no-repeat,
+    linear-gradient(105deg,rgba(25,9,2,0) 45%,rgba(25,9,2,.5)),
+    url(risorse/tavolo.webp) 50% 0/max(100vw,1200px) auto #6b4022}
+main{position:relative;min-height:100svh;overflow-x:clip}
+.chiuso,.chiuso body{overflow:hidden}
+.chiuso main{height:100svh;overflow:hidden}
+.scena{position:absolute;left:0;top:0;width:100%;pointer-events:none;opacity:0;transition:opacity .35s}
+.pronto .scena{opacity:1}
+.pronto .scena.velo{opacity:0}
+.ripiego{left:calc(50% - 1.83*var(--S));top:calc(var(--cy) - 4*var(--S));width:calc(3.66*var(--S));height:calc(8*var(--S))}
+.ripiego img{position:absolute;inset:0;width:100%;height:100%}
+
+/* tutto il pacco è un solo pulsante, con l'invito in fondo */
+#pacco{position:absolute;z-index:3;left:50%;top:calc(var(--cy) - 2.05*var(--S));width:min(100vw - 16px,3.4*var(--S));
+  height:calc(4.1*var(--S) + 76px);transform:translateX(-50%);padding:0;border:0;border-radius:10px;background:none;color:#fff3df;
+  font:500 25px/1.2 Lettera,Georgia,serif;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#pacco[aria-disabled=true]{cursor:default}
+#invito{padding:12px 14px 16px;text-shadow:0 1px 3px rgba(30,10,0,.75);opacity:0;transition:opacity .5s}
+#invito.su{opacity:1}
+:focus{outline:0}
+:focus-visible{outline:3px solid #fff3df;outline-offset:4px;box-shadow:0 0 0 4px rgba(50,20,5,.55)}
+
+#dentro{position:relative;z-index:2;padding:calc(var(--cy) + .2*var(--S)) 16px max(28px,env(safe-area-inset-bottom));transition:opacity .35s}
+[hidden]{display:none!important}
+.nome{height:calc(.84*var(--S));text-align:center;animation:appare .7s both}
+h1{margin:0;font-size:clamp(28px,calc(.36*var(--S)),44px);line-height:1;font-weight:700;color:var(--vino);letter-spacing:-.01em}
+.nome p{margin:5px 0 0;font-size:14px;line-height:1.2}
+h1:focus-visible{outline:0;box-shadow:none}
+.carta{background:url(risorse/carta.webp) 50% 0/520px #fff7ea;background-blend-mode:multiply;border-radius:2px;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),2px 3px 4px rgba(40,15,3,.28),10px 16px 30px rgba(40,15,3,.42)}
+#biglietto{position:relative;z-index:2;width:min(100%,470px);margin:0 auto;padding:clamp(26px,8vw,40px) clamp(22px,7vw,40px) 34px;
+  transform:rotate(-.5deg);animation:sale 1s cubic-bezier(.2,.75,.25,1) both .15s}
+#biglietto p{margin:0 0 1.05em;text-wrap:pretty}
+#biglietto p:last-child{margin:0}
+.firma{display:block;margin-top:.35em;font:38px/1.2 Mano,cursive;color:var(--vino)}
+
+#cartolina{position:relative;z-index:1;display:block;width:min(calc(100% - 14px),440px);margin:-34px auto 0;padding:0;border:0;background:none;
+  color:inherit;font:inherit;perspective:1300px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transform:rotate(1.6deg);transition:transform .9s cubic-bezier(.3,.7,.3,1);animation:appare .8s both .8s}
+#cartolina.girata{transform:translateY(54px) rotate(-.6deg);cursor:default}
+.giro{display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+.girata .giro{transform:rotateY(180deg)}
+.faccia{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:270px;padding:58px 24px 34px;
+  text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:rotateY(0)}
+.dorso{font-size:23px;line-height:1.35;text-wrap:balance}
+.dorso span+span{margin-top:.35em}
+.fronte{transform:rotateY(180deg);padding-top:32px;box-shadow:inset -1px 1px 0 rgba(255,255,255,.55),2px 3px 4px rgba(40,15,3,.28),10px 16px 30px rgba(40,15,3,.42)}
+.mia{white-space:nowrap;font:clamp(23px,7vw,27px)/1.3 Mano,cursive;color:var(--vino);margin-bottom:18px}
+.domanda{font-size:clamp(25px,7.4vw,31px);line-height:1.25;font-weight:500;text-wrap:balance}
+#cenno{margin:22px 0 0;text-align:center;color:#fff3df;font-size:18px;text-shadow:0 1px 3px rgba(30,10,0,.75);transition:opacity .4s}
+#cenno.via{opacity:0}
+#rifai{display:block;margin:64px auto 0;padding:12px 18px;min-height:44px;border:0;border-radius:8px;background:none;color:#f3dfc4;
+  font:400 16px/1.2 Lettera,Georgia,serif;text-decoration:underline;text-decoration-color:rgba(243,223,196,.45);text-underline-offset:4px;
+  text-shadow:0 1px 3px rgba(30,10,0,.7);cursor:pointer}
+.sr{position:absolute;left:0;top:0;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes appare{from{opacity:0}}
+@keyframes sale{from{opacity:0;transform:translateY(45svh) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){
+  #biglietto{animation:appare .5s both}
+  .giro,#cartolina{transition:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="tela" class="scena" aria-hidden="true"></canvas>
+  <button id="pacco" type="button" aria-disabled="true"><span id="invito">Sciogli il fiocco</span></button>
+
+  <div id="dentro" hidden>
+    <div class="nome">
+      <h1 id="nome" tabindex="-1">per chi si ama</h1>
+      <p>il gioco di io sono te, 90 domande per la coppia</p>
+    </div>
+    <article id="biglietto" class="carta" aria-label="Biglietto di Andrea">
+      <p>Ho perso il conto delle volte che mi hai fregato il mazzo per giocare con gli amici. Quando ho visto questa versione per due, ho pensato a voi.</p>
+      <p>Mi piace immaginarvi a pescare una carta dopo cena e a scoprire che, anche su una cosa piccolissima, avete ancora qualcosa da raccontarvi.</p>
+      <p>Buon Natale, ti voglio bene.<span class="firma">Andrea</span></p>
+    </article>
+    <button id="cartolina" type="button">
+      <span class="giro">
+        <span class="faccia dorso carta"><span>Il mazzo è in ritardo.</span> <span>La mia domanda invece è già qui.</span></span>
+        <span class="faccia fronte carta" aria-hidden="true"><span class="mia">La mia domanda</span> <span class="domanda">Se poteste rivivere insieme dieci minuti di quest’anno, quali scegliereste?</span></span>
+      </span>
+    </button>
+    <p id="cenno" aria-hidden="true">Gira la cartolina</p>
+    <button id="rifai" type="button">Rifai il pacchetto</button>
+  </div>
+  <p id="voce" class="sr" aria-live="polite"></p>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id), radice = document.documentElement;
+const tela = $('tela'), pacco = $('pacco'), invito = $('invito'), dentro = $('dentro'), cartolina = $('cartolina'), voce = $('voce');
+const [dorso, fronte] = cartolina.querySelectorAll('.faccia');
+const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+const CHIUSO = { ribbon: 0, lift: 0, open: 0 };
+
+let scena, vista = tela, posa = { ...CHIUSO }, stato = 'carico', giro = 0, largo = 0, alto = 0;
+const attendi = ms => new Promise(r => setTimeout(r, ms));
+const disegna = () => scena.pose(posa);
+
+function misura(scala) {
+  const w = radice.clientWidth, h = innerHeight;
+  largo = w; alto = h;
+  const S = typeof scala === 'number' ? scala : Math.min(.82 * w / 3, .56 * h / 3.9, 130), cy = Math.round(h * .45);
+  radice.style.setProperty('--S', S + 'px'); radice.style.setProperty('--cy', cy + 'px');
+  const ht = Math.ceil(Math.max(h, cy + 5.2 * S));
+  tela.style.height = ht + 'px';
+  scena.layout(w, ht, S, w / 2, cy, Math.min(devicePixelRatio || 1, 2.5));
+  disegna();
+}
+
+// porta la posa verso i nuovi valori; con movimento ridotto è una dissolvenza
+async function anima(verso, ms, mio) {
+  if (calmo.matches) {
+    vista.classList.add('velo'); await attendi(350);
+    if (mio !== giro) return;
+    Object.assign(posa, verso); disegna(); vista.classList.remove('velo'); await attendi(350); return;
+  }
+  const da = { ...posa }, t0 = performance.now();
+  await new Promise(fine => {
+    const passo = ora => {
+      if (mio !== giro) return fine();
+      const t = Math.min(1, Math.max(0, (ora - t0) / ms));
+      for (const k in verso) posa[k] = da[k] + (verso[k] - da[k]) * t;
+      disegna(); t < 1 ? requestAnimationFrame(passo) : fine();
+    };
+    requestAnimationFrame(passo);
+  });
+}
+function invita(testo, nuovo) {
+  invito.textContent = testo; invito.classList.add('su');
+  pacco.setAttribute('aria-disabled', 'false'); stato = nuovo;
+}
+function occupa(nuovo) {
+  invito.classList.remove('su'); pacco.setAttribute('aria-disabled', 'true'); stato = nuovo;
+}
+
+async function sciogli() {
+  const mio = giro; occupa('scioglie');
+  await anima({ ribbon: 1 }, 2400, mio); if (mio !== giro) return;
+  voce.textContent = 'Questo, per una volta, non devi rubarmelo.'; stato = 'battuta';
+  await attendi(2200); if (mio !== giro) return;
+  await anima({ lift: 1 }, 700, mio); if (mio !== giro) return;
+  invita('Apri il pacchetto', 'pronto');
+}
+async function apri() {
+  const mio = giro; occupa('apre');
+  await anima({ open: 1 }, 2600, mio); if (mio !== giro) return;
+  pacco.hidden = true; dentro.hidden = false; radice.classList.remove('chiuso');
+  voce.textContent = 'Nel pacchetto c’è “per chi si ama”, con un biglietto di Andrea.';
+  $('nome').focus({ preventScroll: true }); stato = 'aperto';
+}
+pacco.onclick = () => { if (stato === 'chiuso') sciogli(); else if (stato === 'pronto') apri(); };
+
+cartolina.onclick = () => {
+  if (stato !== 'aperto') return;
+  stato = 'domanda'; cartolina.classList.add('girata'); cartolina.setAttribute('aria-disabled', 'true');
+  dorso.setAttribute('aria-hidden', 'true'); fronte.removeAttribute('aria-hidden'); $('cenno').classList.add('via');
+  voce.textContent = 'La mia domanda. ' + fronte.querySelector('.domanda').textContent;
+  // la posizione finale tiene conto dei 54px di cui la cartolina scivola fuori dal biglietto
+  const y = cartolina.offsetTop + 54 + cartolina.offsetHeight / 2 - innerHeight / 2;
+  scrollTo({ top: y, behavior: calmo.matches ? 'auto' : 'smooth' });
+};
+
+$('rifai').onclick = async () => {
+  const mio = ++giro; stato = 'riavvio';
+  dentro.style.opacity = 0; vista.classList.add('velo'); await attendi(350);
+  if (mio !== giro) return;
+  scrollTo({ top: 0, behavior: 'instant' });
+  dentro.hidden = true; dentro.style.opacity = ''; radice.classList.add('chiuso');
+  cartolina.classList.remove('girata'); cartolina.removeAttribute('aria-disabled'); $('cenno').classList.remove('via');
+  dorso.removeAttribute('aria-hidden'); fronte.setAttribute('aria-hidden', 'true'); voce.textContent = '';
+  posa = { ...CHIUSO }; misura(); vista.classList.remove('velo');
+  pacco.hidden = false; invita('Sciogli il fiocco', 'chiuso'); pacco.focus({ preventScroll: true });
+};
+
+// se il 3D non parte, le stesse tre inquadrature come immagini
+function ripiego() {
+  const d = document.createElement('div'); d.className = 'scena ripiego'; d.setAttribute('aria-hidden', 'true');
+  const img = ['chiuso', 'battuta', 'aperto'].map(n => { const i = new Image(); i.src = `risorse/${n}.webp`; i.alt = ''; d.append(i); return i; });
+  tela.hidden = true; tela.after(d); vista = d;
+  return { layout() {}, pose({ ribbon, open }) {
+    img[0].style.opacity = 1 - ribbon; img[1].style.opacity = ribbon * (1 - open); img[2].style.opacity = open;
+  } };
+}
+
+await Promise.race([Promise.allSettled([document.fonts.load('40px Mano', 'Per te'), document.fonts.load('19px Lettera')]), attendi(4000)]);
+try { scena = await (await import('./scena.js').catch(() => attendi(800).then(() => import('./scena.js?2')))).creaScena(tela); misura(); }
+catch (e) { console.warn('Scena 3D non disponibile, uso le immagini.', e); scena = ripiego(); misura(); }
+tela.addEventListener('webglcontextrestored', disegna);
+addEventListener('resize', () => {
+  // la barra degli indirizzi del telefono cambia solo l'altezza: non spostare il pacco
+  const w = radice.clientWidth;
+  if (w !== largo || (innerHeight !== alto && matchMedia('(hover:hover) and (pointer:fine)').matches)) misura();
+});
+radice.classList.add('pronto'); invita('Sciogli il fiocco', 'chiuso');
+window.pacchetto = { scena, stato: () => stato, layout: misura };
+</script>
+</body>
+</html>
